@@ -81,7 +81,7 @@ chezmoi re-add <file>                  # copy a file changed in ~ back into the 
 | Path | Contents |
 |---|---|
 | `dot_config/` | Everything under `~/.config` |
-| `dot_local/share/wallpapers/` | Wallpaper (pixel-art castle) |
+| `dot_local/share/wallpapers/` | Wallpapers (pixel-art collection) |
 | `.chezmoidata/packages.toml` | Packages the configs need (repo + AUR), system services to enable and ufw rules |
 | `.chezmoidata/mise.toml` + `dot_config/mise/config.toml.tmpl` | Global mise tools (pre-commit everywhere, plus what Ubuntu/Fedora don't package); `run_onchange_after_05-mise-tools` runs `mise install` |
 | `.chezmoiexternal.toml` | Repos chezmoi clones (ghostty cursor shaders) |
