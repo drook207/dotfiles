@@ -1,0 +1,156 @@
+-- Snacks with the modules LazyVim enables by default.
+-- Telescope stays the picker, neo-tree the explorer and dressing handles
+-- vim.ui.input, so those Snacks modules stay disabled here.
+local function project_root()
+  return vim.fs.root(0, {
+    ".git",
+    "CMakeLists.txt",
+    "CMakePresets.json",
+    "Makefile",
+    "go.mod",
+    "package.json",
+    "Cargo.toml",
+    "pyproject.toml",
+  }) or vim.fn.getcwd()
+end
+
+local function git_root()
+  return vim.fs.root(0, ".git") or vim.fn.getcwd()
+end
+
+-- Navigate out of a split terminal, but keep <C-h/j/k/l> inside a float.
+local function term_nav(dir)
+  return function(self)
+    return self:is_floating() and ("<c-" .. dir .. ">")
+      or vim.schedule(function()
+        vim.cmd.wincmd(dir)
+      end)
+  end
+end
+
+return {
+  spec = { src = "https://github.com/folke/snacks.nvim" },
+  config = function()
+    require("snacks").setup({
+      -- LazyVim defaults
+      indent = { enabled = true },
+      notifier = { enabled = true },
+      scope = { enabled = true },
+      words = { enabled = true },
+      bigfile = { enabled = true },
+      quickfile = { enabled = true },
+      scratch = { enabled = true },
+      statuscolumn = { enabled = false },
+
+      -- Keep the user's previous preference (no scrolling animations).
+      scroll = { enabled = false },
+
+      -- Telescope/neo-tree/dressing already cover these.
+      picker = { enabled = false },
+      explorer = { enabled = false },
+      input = { enabled = false },
+
+      -- Floating terminal, with LazyVim's navigation/hide keys.
+      terminal = {
+        win = {
+          position = "float",
+          keys = {
+            nav_h = { "<C-h>", term_nav("h"), desc = "Go to left window", expr = true, mode = "t" },
+            nav_j = { "<C-j>", term_nav("j"), desc = "Go to lower window", expr = true, mode = "t" },
+            nav_k = { "<C-k>", term_nav("k"), desc = "Go to upper window", expr = true, mode = "t" },
+            nav_l = { "<C-l>", term_nav("l"), desc = "Go to right window", expr = true, mode = "t" },
+            hide_slash = { "<C-/>", "hide", desc = "Hide terminal", mode = "t" },
+            hide_underscore = { "<C-_>", "hide", desc = "which_key_ignore", mode = "t" },
+          },
+        },
+      },
+
+      -- LazyVim-style dashboard with Telescope actions.
+      dashboard = {
+        enabled = true,
+        preset = {
+          header = [[
+███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗
+████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║
+██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║
+██║╚██╗██║██╔══╝  ██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║
+██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║
+╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝]],
+          keys = {
+            { icon = " ", key = "f", desc = "Find File", action = ":lua require('telescope.builtin').find_files()" },
+            { icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
+            { icon = " ", key = "g", desc = "Find Text", action = ":lua require('telescope.builtin').live_grep()" },
+            { icon = " ", key = "r", desc = "Recent Files", action = ":lua require('telescope.builtin').oldfiles()" },
+            {
+              icon = " ",
+              key = "c",
+              desc = "Config",
+              action = ":lua require('telescope.builtin').find_files({ cwd = vim.fn.stdpath('config') })",
+            },
+            { icon = " ", key = "q", desc = "Quit", action = ":qa" },
+          },
+        },
+        -- The default "startup" section needs lazy.nvim's stats module.
+        -- Replace it with a vim.pack-aware plugin counter.
+        sections = {
+          { section = "header" },
+          { section = "keys", gap = 1, padding = 1 },
+          function()
+            return {
+              align = "center",
+              text = {
+                { "⚡ Neovim loaded ", hl = "footer" },
+                { tostring(#vim.pack.get()) .. " plugins", hl = "special" },
+              },
+            }
+          end,
+        },
+      },
+    })
+
+    local map = vim.keymap.set
+    local function floatterm(cwd)
+      return function()
+        Snacks.terminal(nil, { cwd = cwd, win = { position = "float" } })
+      end
+    end
+
+    -- Floating terminal (LazyVim's <leader>ft / <leader>fT).
+    map("n", "<leader>ft", floatterm(project_root()), { desc = "Terminal (root dir)" })
+    map("n", "<leader>fT", floatterm(vim.fn.getcwd()), { desc = "Terminal (cwd)" })
+    map({ "n", "t" }, "<C-/>", function()
+      Snacks.terminal.focus(nil, { cwd = project_root(), win = { position = "float" } })
+    end, { desc = "Toggle floating terminal" })
+    map({ "n", "t" }, "<C-_>", function()
+      Snacks.terminal.focus(nil, { cwd = project_root(), win = { position = "float" } })
+    end, { desc = "which_key_ignore" })
+
+    -- Lazygit (LazyVim-style: <leader>gg for the git root, gG for cwd).
+    if vim.fn.executable("lazygit") == 1 then
+      map("n", "<leader>gg", function()
+        Snacks.lazygit({ cwd = git_root() })
+      end, { desc = "Lazygit (root dir)" })
+      map("n", "<leader>gG", function()
+        Snacks.lazygit({ cwd = vim.fn.getcwd() })
+      end, { desc = "Lazygit (cwd)" })
+    end
+
+    -- Snacks notifications / scratch buffers (LazyVim util integration).
+    map("n", "<leader>n", function()
+      if Snacks.config.picker and Snacks.config.picker.enabled then
+        Snacks.picker.notifications()
+      else
+        Snacks.notifier.show_history()
+      end
+    end, { desc = "Notification history" })
+    map("n", "<leader>un", function()
+      Snacks.notifier.hide()
+    end, { desc = "Dismiss all notifications" })
+    map("n", "<leader>.", function()
+      Snacks.scratch()
+    end, { desc = "Toggle scratch buffer" })
+    map("n", "<leader>S", function()
+      Snacks.scratch.select()
+    end, { desc = "Select scratch buffer" })
+  end,
+}
