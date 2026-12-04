@@ -35,7 +35,18 @@ return {
       -- LazyVim defaults
       indent = { enabled = true },
       notifier = { enabled = true },
-      scope = { enabled = true },
+      scope = {
+        enabled = true,
+        -- Snacks' scope textobjects can fail with "Invalid cursor line: out
+        -- of range" on edge cases. mini.ai already provides ai/ii, so only
+        -- keep the scope highlighting and the [i/]i jumps.
+        keys = {
+          textobject = {
+            ii = false,
+            ai = false,
+          },
+        },
+      },
       words = { enabled = true },
       bigfile = { enabled = true },
       quickfile = { enabled = true },
