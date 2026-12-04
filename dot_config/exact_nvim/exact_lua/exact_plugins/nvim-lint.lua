@@ -23,7 +23,7 @@ return {
       markdown = { "markdownlint-cli2" },
       dockerfile = { "hadolint" },
       sh = { "shellcheck" },
-      go = { "golangci-lint" },
+      go = { "golangcilint" },
     }
 
     lint.linters["markdownlint-cli2"] = function()
@@ -34,11 +34,38 @@ return {
       return linter
     end
 
+    -- Ignore linters whose executable is not installed instead of letting
+    -- nvim-lint error when it tries to look them up.
+    local function linter_available(name)
+      local linter = lint.linters[name]
+      if type(linter) == "function" then
+        return true
+      end
+      if type(linter) ~= "table" then
+        return false
+      end
+      local cmd = linter.cmd
+      if type(cmd) == "table" then
+        cmd = cmd[1]
+      end
+      return type(cmd) ~= "string" or vim.fn.executable(cmd) == 1
+    end
+
+    local function try_lint()
+      local names = {}
+      for _, name in ipairs(lint.linters_by_ft[vim.bo.filetype] or {}) do
+        if linter_available(name) then
+          names[#names + 1] = name
+        end
+      end
+      if #names > 0 then
+        lint.try_lint(names)
+      end
+    end
+
     vim.api.nvim_create_autocmd({ "BufWritePost", "BufEnter", "InsertLeave" }, {
       group = vim.api.nvim_create_augroup("LintOnSave", { clear = true }),
-      callback = function()
-        require("lint").try_lint()
-      end,
+      callback = try_lint,
     })
   end,
 }
