@@ -1,15 +1,7 @@
 -- LazyVim-style statusline.
+-- Cached per buffer (config.util); the statusline asks on every redraw.
 local function project_root()
-  return vim.fs.root(0, {
-    ".git",
-    "CMakeLists.txt",
-    "CMakePresets.json",
-    "Makefile",
-    "go.mod",
-    "package.json",
-    "Cargo.toml",
-    "pyproject.toml",
-  }) or vim.fn.getcwd()
+  return require("config.util").root()
 end
 
 local function pretty_path()

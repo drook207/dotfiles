@@ -1,21 +1,12 @@
--- Snacks with the modules LazyVim enables by default.
--- Telescope stays the picker, neo-tree the explorer and dressing handles
--- vim.ui.input, so those Snacks modules stay disabled here.
+-- Snacks with the modules LazyVim enables by default, plus `input`
+-- (vim.ui.input). Telescope stays the picker (and handles vim.ui.select via
+-- telescope-ui-select), neo-tree the explorer.
 local function project_root()
-  return vim.fs.root(0, {
-    ".git",
-    "CMakeLists.txt",
-    "CMakePresets.json",
-    "Makefile",
-    "go.mod",
-    "package.json",
-    "Cargo.toml",
-    "pyproject.toml",
-  }) or vim.fn.getcwd()
+  return require("config.util").root()
 end
 
 local function git_root()
-  return vim.fs.root(0, ".git") or vim.fn.getcwd()
+  return require("config.util").git_root()
 end
 
 -- Navigate out of a split terminal, but keep <C-h/j/k/l> inside a float.
@@ -56,10 +47,11 @@ return {
       -- Keep the user's previous preference (no scrolling animations).
       scroll = { enabled = false },
 
-      -- Telescope/neo-tree/dressing already cover these.
+      -- Telescope/neo-tree already cover these.
       picker = { enabled = false },
       explorer = { enabled = false },
-      input = { enabled = false },
+      -- vim.ui.input (rename prompts, plugin inputs); replaces dressing.nvim.
+      input = { enabled = true },
 
       -- Floating terminal, with LazyVim's navigation/hide keys.
       terminal = {
@@ -92,6 +84,8 @@ return {
             { icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
             { icon = " ", key = "g", desc = "Find Text", action = ":lua require('telescope.builtin').live_grep()" },
             { icon = " ", key = "r", desc = "Recent Files", action = ":lua require('telescope.builtin').oldfiles()" },
+            { icon = "󰙅 ", key = "p", desc = "Projects", action = ":lua require('config.projects').pick()" },
+            { icon = " ", key = "s", desc = "Restore Session", action = ":lua require('persistence').load()" },
             {
               icon = " ",
               key = "c",
@@ -120,15 +114,17 @@ return {
     })
 
     local map = vim.keymap.set
-    local function floatterm(cwd)
+    -- `get_cwd` is called on every keypress, so the directory follows the
+    -- current buffer / cwd instead of being fixed at startup.
+    local function floatterm(get_cwd)
       return function()
-        Snacks.terminal(nil, { cwd = cwd, win = { position = "float" } })
+        Snacks.terminal(nil, { cwd = get_cwd(), win = { position = "float" } })
       end
     end
 
     -- Floating terminal (LazyVim's <leader>ft / <leader>fT).
-    map("n", "<leader>ft", floatterm(project_root()), { desc = "Terminal (root dir)" })
-    map("n", "<leader>fT", floatterm(vim.fn.getcwd()), { desc = "Terminal (cwd)" })
+    map("n", "<leader>ft", floatterm(project_root), { desc = "Terminal (root dir)" })
+    map("n", "<leader>fT", floatterm(vim.fn.getcwd), { desc = "Terminal (cwd)" })
     map({ "n", "t" }, "<C-/>", function()
       Snacks.terminal.focus(nil, { cwd = project_root(), win = { position = "float" } })
     end, { desc = "Toggle floating terminal" })
@@ -145,6 +141,14 @@ return {
         Snacks.lazygit({ cwd = vim.fn.getcwd() })
       end, { desc = "Lazygit (cwd)" })
     end
+
+    -- Jump between LSP references of the word under the cursor (Snacks.words).
+    map({ "n", "t" }, "]]", function()
+      Snacks.words.jump(vim.v.count1)
+    end, { desc = "Next reference" })
+    map({ "n", "t" }, "[[", function()
+      Snacks.words.jump(-vim.v.count1)
+    end, { desc = "Previous reference" })
 
     -- Snacks notifications / scratch buffers (LazyVim util integration).
     map("n", "<leader>n", function()

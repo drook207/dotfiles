@@ -3,7 +3,8 @@ return {
   config = function()
     local icons = require("mini.icons")
     icons.setup()
-    -- Let plugins that still use nvim-web-devicons pick up mini.icons.
+    -- Plugins that require("nvim-web-devicons") get mini.icons instead (the
+    -- real nvim-web-devicons plugin is not installed).
     icons.mock_nvim_web_devicons()
   end,
 }

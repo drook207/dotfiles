@@ -51,10 +51,20 @@ return {
       return type(cmd) ~= "string" or vim.fn.executable(cmd) == 1
     end
 
-    local function try_lint()
+    -- Linters with stdin = false (cmake-lint, golangci-lint) read the file from
+    -- disk. Running them on InsertLeave/BufEnter lints the last saved state
+    -- (diagnostics on wrong lines) and, for golangci-lint, the whole package
+    -- every time a buffer is entered. Run those only after read/write.
+    local function reads_from_disk(name)
+      local linter = lint.linters[name]
+      return type(linter) == "table" and linter.stdin == false
+    end
+
+    local function try_lint(ev)
+      local on_disk_event = ev.event == "BufWritePost" or ev.event == "BufReadPost"
       local names = {}
       for _, name in ipairs(lint.linters_by_ft[vim.bo.filetype] or {}) do
-        if linter_available(name) then
+        if linter_available(name) and (on_disk_event or not reads_from_disk(name)) then
           names[#names + 1] = name
         end
       end
@@ -63,7 +73,7 @@ return {
       end
     end
 
-    vim.api.nvim_create_autocmd({ "BufWritePost", "BufEnter", "InsertLeave" }, {
+    vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "BufEnter", "InsertLeave" }, {
       group = vim.api.nvim_create_augroup("LintOnSave", { clear = true }),
       callback = try_lint,
     })

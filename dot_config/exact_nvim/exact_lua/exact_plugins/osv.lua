@@ -1,5 +1,6 @@
 return {
   spec = { src = "https://github.com/jbyuki/one-small-step-for-vimkind" },
+  lazy = true, -- config runs right after startup (lua/config/pack.lua)
   config = function()
     local dap = require("dap")
     dap.adapters.nlua = function(callback, conf)

@@ -66,6 +66,22 @@ end
 
 if system_clipboard_available() then
   opt.clipboard = "unnamedplus"
+elseif vim.env.SSH_CONNECTION or vim.env.SSH_TTY then
+  -- Over SSH: copy into the local clipboard with OSC 52 (kitty, foot,
+  -- wezterm, alacritty, ghostty, … ; tmux needs `set -g set-clipboard on`).
+  -- Paste stays on the unnamed register: OSC 52 reads are blocked by most
+  -- terminals and would make every `p` wait for a timeout. Use the
+  -- terminal's paste (Ctrl+Shift+V) for text from the local machine.
+  local osc52 = require("vim.ui.clipboard.osc52")
+  local function paste()
+    return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+  end
+  vim.g.clipboard = {
+    name = "OSC 52",
+    copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+    paste = { ["+"] = paste, ["*"] = paste },
+  }
+  opt.clipboard = "unnamedplus"
 end
 
 opt.list = true
@@ -74,7 +90,9 @@ opt.fillchars = { eob = " ", fold = " ", foldopen = "", foldclose = "" }
 
 -- Files / history ------------------------------------------------------------
 opt.undofile = true
-opt.swapfile = false
+-- Swap files protect unsaved changes against crashes and warn when the same
+-- file is open in a second Neovim. They live in stdpath("state")/swap.
+opt.swapfile = true
 opt.backup = false
 opt.updatetime = 250
 opt.timeoutlen = 400

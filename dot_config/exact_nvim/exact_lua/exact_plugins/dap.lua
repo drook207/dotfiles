@@ -12,6 +12,7 @@ end
 
 return {
   spec = { src = "https://github.com/mfussenegger/nvim-dap" },
+  lazy = true, -- config runs right after startup (lua/config/pack.lua)
   config = function()
     local dap = require("dap")
 

@@ -27,13 +27,38 @@ map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease window height" })
 map("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease window width" })
 map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase window width" })
 
+-- Comments: Neovim's built-in gc/gcc (Comment.nvim was removed). Add a
+-- comment on a new line below/above, like Comment.nvim's gco/gcO.
+map("n", "gco", "o<Esc>Vcx<Esc><Cmd>normal gcc<CR>fxa<BS>", { desc = "Add comment below" })
+map("n", "gcO", "O<Esc>Vcx<Esc><Cmd>normal gcc<CR>fxa<BS>", { desc = "Add comment above" })
+
 -- Move selected lines.
 map("v", "J", ":m '>+1<cr>gv=gv", { desc = "Move selection down" })
 map("v", "K", ":m '<-2<cr>gv=gv", { desc = "Move selection up" })
 
+-- Windows: <leader>w<key> runs <C-w><key> (LazyVim style). <leader>w itself
+-- used to be :write, which made <leader>wq depend on timeoutlen and usually
+-- just saved the file. Save with <C-s>.
+for key, desc in pairs({
+  q = "Quit window",
+  c = "Close window",
+  o = "Close other windows",
+  s = "Split below",
+  v = "Split right",
+  h = "Go to left window",
+  j = "Go to lower window",
+  k = "Go to upper window",
+  l = "Go to right window",
+  w = "Switch windows",
+  x = "Swap with next window",
+  T = "Move window to new tab",
+  ["="] = "Equalize window sizes",
+}) do
+  map("n", "<leader>w" .. key, "<C-w>" .. key, { desc = desc })
+end
+map("n", "<leader>wd", "<C-w>c", { desc = "Delete window" })
+
 -- Files / buffers.
-map("n", "<leader>w", "<cmd>write<cr>", { desc = "Save file" })
-map("n", "<leader>wq", "<cmd>quit<cr>", { desc = "Quit window" })
 
 -- Ctrl+S saves in every mode. In insert mode it leaves insert mode first; in
 -- visual/select mode the selection is restored with `gv` after writing.
@@ -51,31 +76,9 @@ map({ "n", "v" }, "<leader>y", has_clipboard and '"+y' or "y", { desc = "Yank to
 map({ "n", "v" }, "<leader>Y", has_clipboard and '"+Y' or "Y", { desc = "Yank line to system clipboard" })
 
 -- Diagnostics navigation.
-map("n", "[d", function() vim.diagnostic.goto_prev({ border = "rounded" }) end, { desc = "Previous diagnostic" })
-map("n", "]d", function() vim.diagnostic.goto_next({ border = "rounded" }) end, { desc = "Next diagnostic" })
+-- (vim.diagnostic.goto_prev/goto_next are deprecated; jump() is the API now.)
+map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, { desc = "Previous diagnostic" })
+map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, { desc = "Next diagnostic" })
 
--- UI toggles.
-local diagnostics_enabled = true
-map("n", "<leader>ud", function()
-  diagnostics_enabled = not diagnostics_enabled
-  vim.diagnostic.enable(diagnostics_enabled)
-end, { desc = "Toggle diagnostics" })
-
-map("n", "<leader>uL", function()
-  vim.opt.relativenumber = not vim.opt.relativenumber:get()
-end, { desc = "Toggle relative line numbers" })
-
-map("n", "<leader>uw", function()
-  vim.opt.wrap = not vim.opt.wrap:get()
-end, { desc = "Toggle wrap" })
-
-map("n", "<leader>us", function()
-  vim.opt.spell = not vim.opt.spell:get()
-end, { desc = "Toggle spell" })
-
+-- UI toggles (<leader>u…) live in lua/config/toggles.lua (Snacks.toggle).
 map("n", "<leader>ur", "<cmd>redraw!<cr>", { desc = "Redraw screen" })
-
-map("n", "<leader>uh", function()
-  local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
-  vim.lsp.inlay_hint.enable(not enabled, { bufnr = 0 })
-end, { desc = "Toggle inlay hints" })

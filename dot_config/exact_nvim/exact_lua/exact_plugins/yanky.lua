@@ -2,8 +2,9 @@ return {
   spec = { src = "https://github.com/gbprod/yanky.nvim" },
   config = function()
     -- Only sync the ring with the system clipboard when a provider is
-    -- available; otherwise yanky would raise "clipboard: No provider".
-    local sync_clipboard = vim.o.clipboard ~= "" and not vim.env.SSH_CONNECTION
+    -- configured (lua/config/options.lua; OSC 52 over SSH); otherwise yanky
+    -- would raise "clipboard: No provider".
+    local sync_clipboard = vim.o.clipboard ~= ""
 
     require("yanky").setup({
       system_clipboard = {

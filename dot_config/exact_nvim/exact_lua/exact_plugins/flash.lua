@@ -9,7 +9,9 @@ return {
     map({ "n", "x", "o" }, "S", function()
       require("flash").treesitter()
     end, { desc = "Flash treesitter" })
-    map("n", "<C-s>", function()
+    -- Only in the command line (during / and ?), as in LazyVim. In normal
+    -- mode <C-s> saves the file (lua/config/keymaps.lua).
+    map("c", "<C-s>", function()
       require("flash").toggle()
     end, { desc = "Toggle flash search" })
   end,

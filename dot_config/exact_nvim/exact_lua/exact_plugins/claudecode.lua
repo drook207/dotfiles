@@ -1,5 +1,6 @@
 return {
   spec = { src = "https://github.com/coder/claudecode.nvim" },
+  lazy = true, -- config runs right after startup (lua/config/pack.lua)
   config = function()
     require("claudecode").setup({})
 

@@ -38,7 +38,7 @@ return {
       gs.blame_line({ full = true })
     end, { desc = "Blame line" })
     map("n", "<leader>ghd", gs.diffthis, { desc = "Diff this" })
-    map("n", "<leader>ght", gs.toggle_deleted, { desc = "Toggle deleted" })
+    map("n", "<leader>ght", gs.preview_hunk_inline, { desc = "Preview hunk inline" })
     map("n", "<leader>ghw", gs.toggle_word_diff, { desc = "Toggle word diff" })
   end,
 }

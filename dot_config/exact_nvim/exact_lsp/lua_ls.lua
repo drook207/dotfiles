@@ -9,10 +9,8 @@ return {
         globals = { "vim" },
         disable = { "missing-fields" },
       },
-      workspace = {
-        checkThirdParty = false,
-        library = { vim.env.VIMRUNTIME },
-      },
+      -- workspace.library is filled by lazydev.nvim (lua/plugins/lazydev.lua).
+      workspace = { checkThirdParty = false },
       telemetry = { enable = false },
       hint = { enable = true },
       completion = { callSnippet = "Replace" },

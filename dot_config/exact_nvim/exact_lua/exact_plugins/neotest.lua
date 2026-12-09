@@ -127,6 +127,7 @@ end
 
 return {
   spec = { src = "https://github.com/nvim-neotest/neotest" },
+  lazy = true, -- config runs right after startup (lua/config/pack.lua)
   config = function()
     local adapters = {}
 
