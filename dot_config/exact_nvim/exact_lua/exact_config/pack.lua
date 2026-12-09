@@ -91,6 +91,8 @@ M.plugins = {
   "plugins.grug-far",
   "plugins.claudecode",
   "plugins.octo",
+  "plugins.diffview",
+  "plugins.gitlab-vim",
   "plugins.chezmoi-vim",
   "plugins.chezmoi",
 

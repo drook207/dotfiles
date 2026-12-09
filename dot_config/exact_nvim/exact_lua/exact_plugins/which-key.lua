@@ -21,6 +21,7 @@ return {
         { "<leader>G", group = "github (octo)" },
         { "<leader>Gr", group = "review" },
         { "<leader>o", group = "session" },
+        { "gl", group = "gitlab MR (glab + gitlab.vim)" },
         { "<leader>q", group = "qt" },
         { "<leader>Q", group = "qmake" },
         { "<leader>Qa", group = "qmake args" },
