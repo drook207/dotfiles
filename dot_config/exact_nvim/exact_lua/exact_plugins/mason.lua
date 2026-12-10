@@ -37,6 +37,12 @@ local ensure_installed = {
   "delve",
 }
 
+-- clang-format: a system install (distro package, matching the team's
+-- version) wins; Mason only provides it on machines without one.
+if vim.fn.executable("clang-format") == 0 then
+  table.insert(ensure_installed, "clang-format")
+end
+
 local function install_missing()
   local registry = require("mason-registry")
   registry.refresh(function()

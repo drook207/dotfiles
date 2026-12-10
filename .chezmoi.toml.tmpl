@@ -7,10 +7,3 @@ encryption = "age"
     useBuiltin = true
     identity = "~/.config/chezmoi/key.txt"
     recipient = "age1n3amjudv4arve0f3eqfneg3srtld3tgxqk3ulhq0cdwsrdju9d7s9egqrh"
-
-# Company GitLab host for Neovim (gitlab.vim Duo Code Suggestions, glab MR
-# keys, Duo CLI). Asked once by `chezmoi init` and stored only in the local
-# ~/.config/chezmoi/chezmoi.toml, so it is not part of this public repo.
-# Empty disables the GitLab integration.
-[data]
-    gitlab_host = {{ promptStringOnce . "gitlab_host" "Company GitLab host for Neovim (empty: none)" | quote }}

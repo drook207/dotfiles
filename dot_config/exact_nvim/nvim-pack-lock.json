@@ -53,10 +53,6 @@
       "rev": "7a1c9f7897a4eb078b157a04c7af81e5869215b1",
       "src": "https://github.com/rafamadriz/friendly-snippets"
     },
-    "gitlab.vim": {
-      "rev": "5bee87b531b2787a654c7ae630c3ef1cb2ce8ea5",
-      "src": "https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim"
-    },
     "gitsigns.nvim": {
       "rev": "8ea60d7e3a4379bc1700231d4e5c8869175a6967",
       "src": "https://github.com/lewis6991/gitsigns.nvim"

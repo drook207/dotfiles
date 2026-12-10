@@ -13,15 +13,45 @@ local function has(dir, name)
   return vim.uv.fs_stat(dir .. "/" .. name) ~= nil
 end
 
+--- True if `dir` is a git submodule checkout: its .git is a file pointing
+--- into the superproject's .git/modules/. (Worktrees also have a .git file,
+--- but it points into .git/worktrees/; they stay roots of their own.)
+local function is_submodule(dir)
+  local f = io.open(dir .. "/.git", "r")
+  if not f then
+    return false
+  end
+  local line = f:read("*l") or ""
+  f:close()
+  return line:match("^gitdir:.*[/\\]modules[/\\]") ~= nil
+end
+
+--- Git root of a path. Submodules resolve to the outermost superproject, so
+--- a project with submodules has one root (telescope, clangd, statusline).
+---@param path string
+---@return string|nil
+function M.git_root_for_path(path)
+  local git = vim.fs.root(path, ".git")
+  while git and is_submodule(git) do
+    local parent = vim.fs.root(vim.fs.dirname(git), ".git")
+    if not parent then
+      break
+    end
+    git = parent
+  end
+  return git
+end
+
 --- Root directory for a file path (not cached).
---- Order: git root > outermost CMake project inside it > nearest other marker.
+--- Order: git root (superproject for submodules) > outermost CMake project >
+--- nearest other marker.
 ---@param path string absolute file or directory path
 ---@return string|nil
 function M.root_for_path(path)
   if not path or path == "" then
     return nil
   end
-  local git = vim.fs.root(path, ".git")
+  local git = M.git_root_for_path(path)
   if git then
     return git
   end
@@ -74,7 +104,8 @@ function M.root(buf)
   return c.root or vim.fn.getcwd()
 end
 
---- Git root of the current buffer, falling back to the cwd.
+--- Repository of the current buffer (the submodule itself, not the
+--- superproject: lazygit commits there), falling back to the cwd.
 function M.git_root()
   local name = vim.api.nvim_buf_get_name(0)
   return (name ~= "" and vim.fs.root(name, ".git")) or vim.fn.getcwd()

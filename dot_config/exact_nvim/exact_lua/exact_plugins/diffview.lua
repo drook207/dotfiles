@@ -1,5 +1,5 @@
--- Diff/merge views (maintained fork of sindrets/diffview.nvim); used by
--- gitlab.nvim for MR reviews and on its own for git diffs/history.
+-- Diff/merge views for git diffs and history (maintained fork of
+-- sindrets/diffview.nvim).
 return {
   spec = { src = "https://github.com/dlyongemallo/diffview-plus.nvim" },
   config = function()
