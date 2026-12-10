@@ -21,6 +21,11 @@ M.border_groups = {
   TelescopePreviewBorder = "TelescopePreviewNormal",
 }
 
+-- Titles drawn as coloured labels (bg, but no fg of their own). Without an
+-- fg they take the border colour, which is unreadable on the label (the
+-- prompt title's bg is the accent itself), so they get a dark fg.
+M.label_titles = { "TelescopeTitle", "TelescopePromptTitle", "TelescopeResultsTitle", "TelescopePreviewTitle" }
+
 local function get(name)
   return vim.api.nvim_get_hl(0, { name = name, link = false })
 end
@@ -36,6 +41,15 @@ function M.apply()
     local link = vim.api.nvim_get_hl(0, { name = name }).link
     if link ~= "FloatBorder" then
       vim.api.nvim_set_hl(0, name, { fg = accent, bg = get(body).bg })
+    end
+  end
+  local dark = get("CursorLine").bg or get("StatusLine").bg
+  for _, name in ipairs(M.label_titles) do
+    local hl = vim.api.nvim_get_hl(0, { name = name })
+    if not hl.link and hl.bg and not hl.fg then
+      hl.fg = dark
+      hl.bold = true
+      vim.api.nvim_set_hl(0, name, hl)
     end
   end
 end
