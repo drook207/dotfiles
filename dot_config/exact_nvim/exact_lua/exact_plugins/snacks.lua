@@ -114,11 +114,45 @@ return {
     })
 
     local map = vim.keymap.set
+
+    -- Floating terminal / lazygit look. NormalFloat is transparent
+    -- (plugin/after/transparency.lua) and the theme's FloatBorder is almost
+    -- the background colour, so the float gets its own highlights: a slightly
+    -- lighter background (the theme's CursorLine bg) and a border/title in the
+    -- theme's FloatTitle colour. Recomputed on :colorscheme.
+    local function term_highlights()
+      local function get(name)
+        return vim.api.nvim_get_hl(0, { name = name, link = false })
+      end
+      local bg = get("CursorLine").bg or get("StatusLine").bg
+      local accent = get("FloatTitle").fg or get("Function").fg
+      vim.api.nvim_set_hl(0, "SnacksTermFloat", { fg = get("Normal").fg, bg = bg })
+      vim.api.nvim_set_hl(0, "SnacksTermBorder", { fg = accent, bg = bg })
+      vim.api.nvim_set_hl(0, "SnacksTermTitle", { fg = accent, bg = bg, bold = true })
+    end
+    term_highlights()
+    vim.api.nvim_create_autocmd("ColorScheme", {
+      group = vim.api.nvim_create_augroup("UserSnacksTermHl", { clear = true }),
+      callback = term_highlights,
+    })
+
+    local function float_win(title)
+      return {
+        position = "float",
+        border = "rounded",
+        title = " " .. (title or "Terminal") .. " ",
+        title_pos = "center",
+        wo = {
+          winhighlight = "Normal:SnacksTermFloat,NormalNC:SnacksTermFloat,FloatBorder:SnacksTermBorder,FloatTitle:SnacksTermTitle",
+        },
+      }
+    end
+
     -- `get_cwd` is called on every keypress, so the directory follows the
     -- current buffer / cwd instead of being fixed at startup.
     local function floatterm(get_cwd)
       return function()
-        Snacks.terminal(nil, { cwd = get_cwd(), win = { position = "float" } })
+        Snacks.terminal(nil, { cwd = get_cwd(), win = float_win() })
       end
     end
 
@@ -126,19 +160,19 @@ return {
     map("n", "<leader>ft", floatterm(project_root), { desc = "Terminal (root dir)" })
     map("n", "<leader>fT", floatterm(vim.fn.getcwd), { desc = "Terminal (cwd)" })
     map({ "n", "t" }, "<C-/>", function()
-      Snacks.terminal.focus(nil, { cwd = project_root(), win = { position = "float" } })
+      Snacks.terminal.focus(nil, { cwd = project_root(), win = float_win() })
     end, { desc = "Toggle floating terminal" })
     map({ "n", "t" }, "<C-_>", function()
-      Snacks.terminal.focus(nil, { cwd = project_root(), win = { position = "float" } })
+      Snacks.terminal.focus(nil, { cwd = project_root(), win = float_win() })
     end, { desc = "which_key_ignore" })
 
     -- Lazygit (LazyVim-style: <leader>gg for the git root, gG for cwd).
     if vim.fn.executable("lazygit") == 1 then
       map("n", "<leader>gg", function()
-        Snacks.lazygit({ cwd = git_root() })
+        Snacks.lazygit({ cwd = git_root(), win = float_win("Lazygit") })
       end, { desc = "Lazygit (root dir)" })
       map("n", "<leader>gG", function()
-        Snacks.lazygit({ cwd = vim.fn.getcwd() })
+        Snacks.lazygit({ cwd = vim.fn.getcwd(), win = float_win("Lazygit") })
       end, { desc = "Lazygit (cwd)" })
     end
 
