@@ -125,7 +125,7 @@ return {
         return vim.api.nvim_get_hl(0, { name = name, link = false })
       end
       local bg = get("CursorLine").bg or get("StatusLine").bg
-      local accent = get("FloatTitle").fg or get("Function").fg
+      local accent = require("config.highlights").accent()
       vim.api.nvim_set_hl(0, "SnacksTermFloat", { fg = get("Normal").fg, bg = bg })
       vim.api.nvim_set_hl(0, "SnacksTermBorder", { fg = accent, bg = bg })
       vim.api.nvim_set_hl(0, "SnacksTermTitle", { fg = accent, bg = bg, bold = true })
