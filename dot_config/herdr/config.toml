@@ -107,15 +107,17 @@ prompt_new_tab_name = false
 mouse_capture = true
 
 # Status line at the top: zoom flag, Git branch of the focused pane, CPU, RAM
-# and time (scripts in ~/.config/herdr/status/)
+# and time, with Nerd Font icons (scripts in ~/.config/herdr/status/). herdr
+# strips colors from command output and has no per-entry styles, so icons and
+# the separator are all the styling there is.
 tab_bar_position = "top"
-tab_bar_right_separator = " · "
+tab_bar_right_separator = " │ "
 tab_bar_right = [
     { type = "zoom" },
     { type = "command", command = "~/.config/herdr/status/git-branch", interval_seconds = 2, timeout_seconds = 2 },
     { type = "command", command = "~/.config/herdr/status/cpu", interval_seconds = 3, timeout_seconds = 2 },
     { type = "command", command = "~/.config/herdr/status/mem", interval_seconds = 5, timeout_seconds = 2 },
-    { type = "datetime", format = "%H:%M" },
+    { type = "datetime", format = " %H:%M" },
 ]
 
 # set -g set-titles on / set -g set-titles-string '#h:#W', where tmux's #W was
