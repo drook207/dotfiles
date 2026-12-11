@@ -130,3 +130,18 @@ hsl() {
     herdr pane run "$pane" "$cmd" >/dev/null
   done
 }
+
+# Inside herdr: name the tab after the current folder (like tmux automatic-rename).
+# herdr has no built-in option for this, so rename the tab on every cd.
+if [[ -n $HERDR_TAB_ID ]] && (( $+commands[herdr] )); then
+  _herdr_tab_name() {
+    local name
+    if [[ $PWD == $HOME ]]; then name='~'; else name=${${PWD:t}:-/}; fi
+    [[ $name == $_herdr_tab_last ]] && return
+    _herdr_tab_last=$name
+    herdr tab rename "$HERDR_TAB_ID" "$name" &>/dev/null &!
+  }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook chpwd _herdr_tab_name
+  _herdr_tab_name
+fi

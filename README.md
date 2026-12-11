@@ -126,6 +126,10 @@ herdr uses Omarchy's tmux-style keys with `Ctrl+Space` as prefix
 (`dot_config/herdr/config.toml`).
 Inside herdr, the shell functions (zsh and fish) `hdl <ai>`, `hds [ai]`, `hdlm <ai>` and
 `hsl <n> <cmd>` open Omarchy's dev layouts (editor, AI, terminal, lazygit).
+The status line sits at the top. Tabs are named after the folder of the shell
+(herdr has no option for that: a cd hook in zsh's `functions.zsh` and fish's
+`conf.d/herdr-tab-name.fish` renames the tab, so the pane that cds last wins
+and a manual rename lasts until the next cd).
 
 ## Neovim for C++ and Qt
 

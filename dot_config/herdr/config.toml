@@ -98,15 +98,17 @@ pane_scrollbars = false
 # kill-window and kill-session never asked
 confirm_close = false
 
-# automatic-rename gave windows a name without prompting
+# automatic-rename gave windows a name without prompting; the folder name is
+# set by a cd hook in the shell (zsh: ~/.config/zsh/functions.zsh,
+# fish: conf.d/herdr-tab-name.fish)
 prompt_new_tab_name = false
 
 # set -g mouse on
 mouse_capture = true
 
-# Status line at the bottom like tmux: zoom flag, Git branch of the focused
-# pane, CPU, RAM and time (scripts in ~/.config/herdr/status/)
-tab_bar_position = "bottom"
+# Status line at the top: zoom flag, Git branch of the focused pane, CPU, RAM
+# and time (scripts in ~/.config/herdr/status/)
+tab_bar_position = "top"
 tab_bar_right_separator = " · "
 tab_bar_right = [
     { type = "zoom" },
