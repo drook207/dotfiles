@@ -5,7 +5,7 @@
 [fedora]
 dnf = [
     "git", "curl", "jq", "unzip", "tar", "xz", "python3", "gh", "glab",
-    "fish", "zoxide", "fzf", "eza", "fd-find", "ripgrep", "bat", "git-delta",
+    "fish", "zsh", "zoxide", "fzf", "eza", "fd-find", "ripgrep", "bat", "git-delta",
     "neovim", "btop", "tree-sitter-cli",
     # yazi previewers
     "7zip", "poppler-utils", "ffmpeg-free", "ImageMagick",

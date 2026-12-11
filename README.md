@@ -9,7 +9,7 @@ Everything is themed with **Kanagawa Paper Ink** and uses **JetBrains Mono Nerd 
 | Shell / bar / launcher / lock screen | noctalia |
 | Terminal | ghostty |
 | Terminal workspaces | herdr |
-| Shell | fish + starship, zoxide, fzf, eza |
+| Shell | zsh (zinit: fzf-tab, autosuggestions, syntax highlighting, abbr) + starship, zoxide, fzf, eza; fish kept as fallback |
 | Editor | Neovim (LazyVim) |
 | File manager (terminal) | yazi; `y` starts it and cds to where you left off |
 | Browser | Firefox, themed via Pywalfox |
@@ -99,7 +99,7 @@ chezmoi re-add <file>                  # copy a file changed in ~ back into the 
 The Kanagawa Paper Ink palette is defined once for noctalia in
 `dot_config/noctalia/palettes/KanagawaPaperInk.json`. noctalia applies it to the
 bar, lock screen, GTK, Qt, btop and kitty, and pushes it to Firefox through
-Pywalfox. ghostty, Neovim, lazygit, fzf, fish, starship, herdr, yazi and the Hyprland
+Pywalfox. ghostty, Neovim, lazygit, fzf, zsh, fish, starship, herdr, yazi and the Hyprland
 borders set the same colors in their own configs.
 
 ## Keybindings
@@ -124,7 +124,7 @@ Hyprland follows Omarchy's defaults (`dot_config/hypr/config/binds.lua`):
 
 herdr uses Omarchy's tmux-style keys with `Ctrl+Space` as prefix
 (`dot_config/herdr/config.toml`).
-Inside herdr, the fish functions `hdl <ai>`, `hds [ai]`, `hdlm <ai>` and
+Inside herdr, the shell functions (zsh and fish) `hdl <ai>`, `hds [ai]`, `hdlm <ai>` and
 `hsl <n> <cmd>` open Omarchy's dev layouts (editor, AI, terminal, lazygit).
 
 ## Neovim for C++ and Qt
@@ -143,6 +143,11 @@ project with `-DQT_QML_GENERATE_QMLLS_INI=ON`.
   window go to `~/.local/state/noctalia/settings.toml`, which wins over
   `config.toml`. Put lasting changes in `dot_config/noctalia/config.toml` and
   remove the matching keys from `settings.toml`.
+- **zsh is the login shell, but not set automatically.** Run
+  `chsh -s /usr/bin/zsh` once and log in again. ghostty sets no `command`, so it
+  starts the login shell. zinit and the zsh plugins install themselves on the
+  first start of zsh; the fish abbreviations are zsh-abbr session
+  abbreviations in `dot_zshrc`.
 - **`fish_variables` isn't tracked.** fish rewrites it at runtime, so it's in
   `.chezmoiignore`.
 - **`chezmoi apply` fails while packages are missing** if no terminal is

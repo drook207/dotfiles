@@ -1,0 +1,167 @@
+# ~/.zshrc — modern zsh, mirrors the fish setup (starship, zoxide, mise, fzf, abbrs)
+# Plugin manager: zinit (bootstraps itself on first start)
+
+# ─── Environment ────────────────────────────────────────────────────────────
+export EDITOR=nvim
+export VISUAL=nvim
+typeset -U path PATH                      # no duplicate PATH entries
+path=(~/.local/bin ~/.opencode/bin $path)
+
+# fzf: Kanagawa Paper Ink (same as fish)
+export FZF_DEFAULT_OPTS="--color=bg:-1,bg+:#2A2A37,fg:-1,fg+:#DCD7BA,hl:#938AA9,hl+:#c4746e --color=header:#b6927b,info:#658594,pointer:#7AA89F --color=marker:#7AA89F,prompt:#c4746e,spinner:#8ea49e"
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
+export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:300 {}'"
+export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+export FZF_ALT_C_OPTS="--preview 'eza -1 --icons --color=always {}'"
+
+# ─── History ────────────────────────────────────────────────────────────────
+HISTFILE=${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history
+[[ -d ${HISTFILE:h} ]] || mkdir -p ${HISTFILE:h}
+HISTSIZE=100000
+SAVEHIST=100000
+setopt EXTENDED_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS \
+       HIST_VERIFY SHARE_HISTORY HIST_EXPIRE_DUPS_FIRST
+
+# ─── Options ────────────────────────────────────────────────────────────────
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT   # dir navigation
+setopt INTERACTIVE_COMMENTS EXTENDED_GLOB NO_BEEP
+setopt COMPLETE_IN_WORD ALWAYS_TO_END
+WORDCHARS=${WORDCHARS//[\/.-]}            # ctrl-w / alt-b stop at / . -
+
+# ─── zinit ──────────────────────────────────────────────────────────────────
+ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
+if [[ ! -d $ZINIT_HOME ]]; then
+  print -P "%F{cyan}Installing zinit…%f"
+  mkdir -p ${ZINIT_HOME:h}
+  git clone --depth=1 https://github.com/zdharma-continuum/zinit.git $ZINIT_HOME
+fi
+source $ZINIT_HOME/zinit.zsh
+
+# Extra completions (must come before compinit)
+zinit ice blockf atpull'zinit creinstall -q .'
+zinit light zsh-users/zsh-completions
+
+# Completion system (rebuild dump at most once a day)
+autoload -Uz compinit
+if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+  compinit
+else
+  compinit -C
+fi
+zinit cdreplay -q
+
+# Completion styling
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*' menu no                       # fzf-tab takes over
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path ${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompcache
+zstyle ':completion:*:git-checkout:*' sort false
+
+# fzf-tab: fzf for every Tab completion (after compinit, before widget wrappers)
+zinit light Aloxaf/fzf-tab
+zstyle ':fzf-tab:*' use-fzf-default-opts yes
+zstyle ':fzf-tab:*' switch-group '<' '>'
+zstyle ':fzf-tab:complete:(cd|__zoxide_z|__zoxide_zi|eza|ls):*' fzf-preview 'eza -1 --icons --color=always $realpath'
+zstyle ':fzf-tab:complete:(nvim|bat|cat|less):*' fzf-preview '[[ -f $realpath ]] && bat --color=always --style=numbers --line-range=:200 $realpath || eza -1 --icons --color=always $realpath'
+zstyle ':fzf-tab:complete:systemctl-*:*' fzf-preview 'SYSTEMD_COLORS=1 systemctl status $word'
+zstyle ':fzf-tab:complete:(-command-|-parameter-|-brace-parameter-|export|unset|expand):*' fzf-preview 'echo ${(P)word}'
+zstyle ':fzf-tab:complete:git-(add|diff|restore):*' fzf-preview 'git diff --color=always $word'
+zstyle ':fzf-tab:complete:git-log:*' fzf-preview 'git log --color=always $word'
+zstyle ':fzf-tab:complete:kill:argument-rest' fzf-preview 'ps --pid=$word -o cmd --no-headers -w -w'
+zstyle ':fzf-tab:complete:kill:argument-rest' fzf-flags --preview-window=down:3:wrap
+
+# Fish-like suggestions from history/completions
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#727169'
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=40
+zinit light zsh-users/zsh-autosuggestions
+
+# Fish-style abbreviations (expand on space/enter)
+zinit light olets/zsh-abbr
+
+# Syntax highlighting, Kanagawa Paper Ink colors (same mapping as fish)
+zinit light zsh-users/zsh-syntax-highlighting
+typeset -gA ZSH_HIGHLIGHT_STYLES
+ZSH_HIGHLIGHT_STYLES[default]='fg=#DCD7BA'
+ZSH_HIGHLIGHT_STYLES[command]='fg=#8ea49e'
+ZSH_HIGHLIGHT_STYLES[builtin]='fg=#8ea49e'
+ZSH_HIGHLIGHT_STYLES[alias]='fg=#8ea49e'
+ZSH_HIGHLIGHT_STYLES[function]='fg=#8ea49e'
+ZSH_HIGHLIGHT_STYLES[precommand]='fg=#8ea49e,underline'
+ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#a292a3'
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#c4746e'
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#c4b28a'
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#c4b28a'
+ZSH_HIGHLIGHT_STYLES[dollar-quoted-argument]='fg=#c4b28a'
+ZSH_HIGHLIGHT_STYLES[back-quoted-argument]='fg=#a292a3'
+ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=#938AA9'
+ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=#938AA9'
+ZSH_HIGHLIGHT_STYLES[path]='fg=#938AA9,underline'
+ZSH_HIGHLIGHT_STYLES[globbing]='fg=#a292a3'
+ZSH_HIGHLIGHT_STYLES[redirection]='fg=#DCD7BA'
+ZSH_HIGHLIGHT_STYLES[commandseparator]='fg=#b6927b'
+ZSH_HIGHLIGHT_STYLES[comment]='fg=#727169'
+ZSH_HIGHLIGHT_STYLES[arg0]='fg=#8ea49e'
+
+# Up/Down search history by the typed prefix (load after syntax highlighting)
+zinit light zsh-users/zsh-history-substring-search
+HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=#363646,fg=#DCD7BA'
+HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND='fg=#c4746e'
+HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
+
+# Deferred (turbo) plugins: not needed for the first prompt
+zinit wait lucid for \
+  hlissner/zsh-autopair \
+  OMZP::sudo \
+  OMZP::extract \
+  OMZP::colored-man-pages
+
+# ─── Keybindings ────────────────────────────────────────────────────────────
+bindkey -e
+bindkey '^[[A' history-substring-search-up       # Up
+bindkey '^[[B' history-substring-search-down     # Down
+bindkey '^[OA' history-substring-search-up
+bindkey '^[OB' history-substring-search-down
+bindkey '^P'   history-substring-search-up
+bindkey '^N'   history-substring-search-down
+bindkey '^[[1;5C' forward-word                   # Ctrl-Right
+bindkey '^[[1;5D' backward-word                  # Ctrl-Left
+bindkey '^[[H' beginning-of-line                 # Home
+bindkey '^[[F' end-of-line                       # End
+bindkey '^[[3~' delete-char                      # Delete
+bindkey '^[[3;5~' kill-word                      # Ctrl-Delete
+bindkey '^H' backward-kill-word                  # Ctrl-Backspace
+bindkey '^F' autosuggest-accept                  # accept suggestion (like fish)
+autoload -Uz edit-command-line && zle -N edit-command-line
+bindkey '^X^E' edit-command-line                 # edit line in $EDITOR
+
+# ─── Abbreviations (same as fish) ───────────────────────────────────────────
+abbr -S -q pi='sudo pacman -S'
+abbr -S -q pss='pacman -Ss'
+abbr -S -q pr='sudo pacman -R'
+abbr -S -q pu='sudo pacman -Syu'
+abbr -S -q lg='lazygit'
+abbr -S -q n='nvim'
+abbr -S -q gst='git status'
+abbr -S -q grep='rg'
+abbr -S -q ls='eza'
+abbr -S -q ll='eza -al'
+abbr -S -q find='fd'
+
+# ─── Tools ──────────────────────────────────────────────────────────────────
+# mise first: it may provide starship, lazygit and yazi
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
+(( $+commands[fzf] ))  && source <(fzf --zsh)          # Ctrl-T, Ctrl-R, Alt-C
+eval "$(starship init zsh)"
+
+# Own functions (y, herdr layouts)
+[[ -r ~/.config/zsh/functions.zsh ]] && source ~/.config/zsh/functions.zsh
+
+# Local overrides that should not live in this file
+[[ -r ~/.config/zsh/local.zsh ]] && source ~/.config/zsh/local.zsh
+
+# zoxide as `cd` — must stay last (hooks into chpwd after everything else)
+eval "$(zoxide init --cmd cd zsh)"

@@ -9,7 +9,7 @@ apt = [
     "git", "curl", "wget", "jq", "unzip", "gnupg", "ca-certificates",
     "software-properties-common", "gh", "glab", "whois", "fwupd", "smartmontools",
     # shell (fd-find/bat install as fdfind/batcat; the script links fd/bat)
-    "fish", "starship", "zoxide", "fzf", "eza", "fd-find", "ripgrep", "bat",
+    "fish", "zsh", "starship", "zoxide", "fzf", "eza", "fd-find", "ripgrep", "bat",
     # terminal apps
     "ghostty", "neovim", "lazygit", "btop", "tree-sitter-cli", "git-delta",
     # yazi itself comes from GitHub (not packaged); these are its previewers

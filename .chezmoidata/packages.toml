@@ -9,7 +9,7 @@ pacman = [
     "chezmoi", "git", "github-cli", "glab", "curl", "jq", "unzip", "pacman-contrib", "fwupd", "snapper",
     "smartmontools", "libnotify", "btrfs-progs",
     # shell
-    "fish", "starship", "zoxide", "fzf", "eza", "fd", "ripgrep", "bat",
+    "fish", "zsh", "starship", "zoxide", "fzf", "eza", "fd", "ripgrep", "bat",
     # terminal apps
     "ghostty", "neovim", "lazygit", "btop",
     "yazi", "7zip", "resvg",  # file manager (+ archive and SVG previews)
