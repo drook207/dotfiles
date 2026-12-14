@@ -3,6 +3,13 @@ return {
   config = function()
     require("which-key").setup({
       preset = "classic",
+      -- Classic layout (full width at the bottom) but with a border; its
+      -- colour comes from WhichKeyBorder (lua/config/highlights.lua).
+      win = {
+        border = "rounded",
+        title = true,
+        title_pos = "center",
+      },
       spec = {
         { "<leader>a", group = "ai" },
         { "<leader>b", group = "buffer" },
