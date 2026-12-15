@@ -23,10 +23,18 @@ local function pretty_path()
   end
 end
 
+-- Project name; hidden when the statusline is narrower than this, so the
+-- file path keeps the space instead of both being truncated.
+local root_dir_min_width = 100
+
 local function root_dir()
   return {
     function()
       return "󱉭 " .. vim.fs.basename(project_root())
+    end,
+    cond = function()
+      local width = vim.o.laststatus == 3 and vim.o.columns or vim.api.nvim_win_get_width(0)
+      return width >= root_dir_min_width
     end,
   }
 end
