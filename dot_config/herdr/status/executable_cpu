@@ -1,9 +1,15 @@
 #!/bin/sh
-# herdr status: CPU usage over half a second, from /proc/stat
-read -r _ u1 n1 s1 i1 w1 x1 y1 z1 _ < /proc/stat
-sleep 0.5
-read -r _ u2 n2 s2 i2 w2 x2 y2 z2 _ < /proc/stat
-busy=$(( (u2+n2+s2+x2+y2+z2) - (u1+n1+s1+x1+y1+z1) ))
-total=$(( busy + (i2+w2) - (i1+w1) ))
-[ "$total" -gt 0 ] || exit 0
-printf ' %d%%\n' $(( 100 * busy / total ))
+# herdr status: CPU usage since the previous call, from /proc/stat. The last
+# sample is kept in $XDG_RUNTIME_DIR, so the script returns at once instead of
+# sleeping to measure (the old 0.5 s sleep could hit herdr's 2 s timeout under
+# load). The first call only takes a sample and prints nothing.
+state="${XDG_RUNTIME_DIR:-/tmp}/herdr-status-cpu.$(id -u)"
+read -r _ u n s i w x y z _ < /proc/stat
+busy=$((u + n + s + x + y + z))
+idle=$((i + w))
+if [ -r "$state" ] && read -r pbusy pidle < "$state"; then
+    db=$((busy - pbusy))
+    total=$((db + idle - pidle))
+    [ "$total" -gt 0 ] && printf ' %d%%\n' $((100 * db / total))
+fi
+printf '%s %s\n' "$busy" "$idle" > "$state"

@@ -32,6 +32,23 @@ keybind = control+insert=copy_to_clipboard
 keybind = shift+enter=csi:13;2u
 # Legacy encoding sends Alt+Shift+Enter the same as Alt+Enter; send CSI-u so herdr can match alt+shift+enter (split).
 keybind = alt+shift+enter=csi:13;4u
+# herdr (multiplexer) uses ctrl+alt+arrows for pane focus and alt+1..9 for
+# tabs. Ghostty's defaults for these always consume the key, so herdr never
+# saw them: goto_split now only acts when Ghostty itself has splits, and the
+# tab digits are left to herdr.
+keybind = performable:ctrl+alt+arrow_up=goto_split:up
+keybind = performable:ctrl+alt+arrow_down=goto_split:down
+keybind = performable:ctrl+alt+arrow_left=goto_split:left
+keybind = performable:ctrl+alt+arrow_right=goto_split:right
+keybind = alt+one=unbind
+keybind = alt+two=unbind
+keybind = alt+three=unbind
+keybind = alt+four=unbind
+keybind = alt+five=unbind
+keybind = alt+six=unbind
+keybind = alt+seven=unbind
+keybind = alt+eight=unbind
+keybind = alt+nine=unbind
 keybind = super+control+shift+alt+arrow_down=resize_split:down,100
 keybind = super+control+shift+alt+arrow_up=resize_split:up,100
 keybind = super+control+shift+alt+arrow_left=resize_split:left,100
