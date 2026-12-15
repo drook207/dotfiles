@@ -89,6 +89,12 @@ vim.api.nvim_create_autocmd({ "BufWipeout", "BufFilePost", "DirChanged" }, {
   end,
 })
 
+--- True while the current buffer has Nvim 0.13 multicursors (|multicursor|).
+function M.multicursor_active()
+  local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+  return #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { limit = 1 }) > 0
+end
+
 --- Project root of a buffer (cached), falling back to the cwd.
 ---@param buf? integer
 ---@return string

@@ -6,7 +6,7 @@ return {
     local root = (config and config.root_dir) or vim.fn.getcwd()
     return vim.lsp.rpc.start(require("config.qmlls").build_cmd(root), dispatchers, { cwd = root })
   end,
-  filetypes = { "qml", "qmljs" },
+  filetypes = { "qml" },
   -- Build the QML type info in the background if the build dir lacks it.
   on_init = function(client)
     require("config.qmlls").ensure_types(client)

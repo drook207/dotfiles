@@ -13,12 +13,18 @@ vim.filetype.add({
   },
 })
 
--- Highlight on yank.
-vim.api.nvim_create_autocmd("TextYankPost", {
+-- Highlight yanked and put text. Nvim 0.13: vim.hl.hl_op + TextPutPost;
+-- 0.12 (other machines) only has vim.hl.on_yank for yanks.
+local has_hl_op = vim.hl.hl_op ~= nil
+vim.api.nvim_create_autocmd(has_hl_op and { "TextYankPost", "TextPutPost" } or "TextYankPost", {
   group = augroup,
-  desc = "Highlight yanked text",
+  desc = "Highlight yanked/put text",
   callback = function()
-    vim.hl.on_yank({ higroup = "IncSearch", timeout = 150 })
+    if has_hl_op then
+      vim.hl.hl_op({ higroup = "IncSearch", timeout = 150 })
+    else
+      vim.hl.on_yank({ higroup = "IncSearch", timeout = 150 })
+    end
   end,
 })
 

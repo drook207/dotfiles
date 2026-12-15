@@ -2,7 +2,8 @@
 -- nvim-treesitter-textobjects) like in LazyVim:
 --   af/if function, ac/ic class, aa/ia argument (mini.ai built-in), ao/io
 --   block/conditional/loop, at/it tag, ad/id digits, ae/ie word segment,
---   ag/ig whole buffer, au/iu function call.
+--   ag/ig whole buffer, au/iu function call. aL/iL: "last" variant
+--   (aLf = previous function); al/il are Nvim's built-in buffer/line.
 return {
   spec = { src = "https://github.com/nvim-mini/mini.ai" },
   config = function()
@@ -10,6 +11,12 @@ return {
     local ts = ai.gen_spec.treesitter
     ai.setup({
       n_lines = 500,
+      -- "Last" textobjects on aL/iL: al/il are built-in in Nvim 0.13 (whole
+      -- buffer / current line without surrounding white space).
+      mappings = {
+        around_last = "aL",
+        inside_last = "iL",
+      },
       custom_textobjects = {
         o = ts({
           a = { "@block.outer", "@conditional.outer", "@loop.outer" },

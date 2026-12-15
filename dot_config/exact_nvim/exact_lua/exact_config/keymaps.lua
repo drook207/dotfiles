@@ -19,7 +19,16 @@ map("n", "<leader>|", "<C-w>v", { desc = "Split window right" })
 map("n", "<C-h>", "<C-w>h", { desc = "Go to left window" })
 map("n", "<C-j>", "<C-w>j", { desc = "Go to lower window" })
 map("n", "<C-k>", "<C-w>k", { desc = "Go to upper window" })
-map("n", "<C-l>", "<C-w>l", { desc = "Go to right window" })
+-- <C-l> also clears Nvim 0.13 multicursors (|mcursor-clear|): while cursors
+-- exist it does the default <C-l> (clear cursors, :nohlsearch, redraw).
+map("n", "<C-l>", function()
+  if require("config.util").multicursor_active() then
+    vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+    vim.cmd("nohlsearch | diffupdate | normal! \12")
+  else
+    vim.cmd.wincmd("l")
+  end
+end, { desc = "Go to right window / clear multicursors" })
 
 -- Resize windows.
 map("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase window height" })
