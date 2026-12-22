@@ -69,7 +69,7 @@ herdr via its installer. In WSL:
 
 ### Windows (native)
 
-Only Neovim, PowerShell and starship are applied (see `.chezmoiignore`); no
+Only Neovim, PowerShell, starship, WezTerm and herdr are applied (see `.chezmoiignore`); no
 install scripts run. In PowerShell 7:
 
 ```powershell
@@ -92,6 +92,13 @@ mise and herdr if they're installed, and the modules from
 go into `~\.config\powershell\local.ps1`. To build telescope-fzf-native,
 Neovim needs CMake and Visual Studio's C++ tools or MinGW (`gcc` and
 `mingw32-make` on PATH, e.g. after `Enter-MingwEnv`).
+
+WezTerm starts herdr. Its config, `%APPDATA%\herdr\config.toml`, is generated
+from `dot_config/herdr/config.toml` plus the Windows parts in
+`AppData/Roaming/herdr/config.toml.tmpl`. New panes run PowerShell;
+`prefix+alt+c` / `h` / `v` open a WSL tab / pane on the right / pane below (WSL's
+default distro, see `wsl --set-default`). herdr can't see agents inside these
+WSL panes; for that, start "herdr in WSL" with `Ctrl+Shift+O`.
 
 ## Day to day
 

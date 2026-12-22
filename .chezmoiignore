@@ -50,7 +50,7 @@ noctalia-reload.sh
 snapper-home.sh
 {{- end }}
 
-# Native Windows: only Neovim, PowerShell and starship. Everything else is for
+# Native Windows: only Neovim, PowerShell, starship, WezTerm and herdr. Everything else is for
 # Linux (or WSL), including all install scripts.
 {{- if eq .chezmoi.os "windows" }}
 *.sh
@@ -67,7 +67,13 @@ snapper-home.sh
 !.config/powershell
 !.config/powershell/**
 !.config/starship.toml
+!.config/wezterm
+!.config/wezterm/**
 {{- else }}
+AppData
+AppData/**
+.config/wezterm
+.config/wezterm/**
 .config/powershell
 .config/powershell/**
 {{- end }}

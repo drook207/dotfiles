@@ -39,6 +39,11 @@ jobs:
       - name: Hyprland Lua
         run: for f in dot_config/hypr/hyprland.lua dot_config/hypr/config/*.lua; do luac5.4 -p "$f"; done
 
+      - name: WezTerm Lua and herdr config for Windows
+        run: |
+          luac5.4 -p dot_config/wezterm/wezterm.lua
+          chezmoi --source "$PWD" execute-template < AppData/Roaming/herdr/config.toml.tmpl | python3 -c "import sys, tomllib; tomllib.loads(sys.stdin.read()); print('ok herdr windows')"
+
       - name: fish
         run: for f in $(find dot_config/fish -name '*.fish'); do fish -n "$f"; done
 
@@ -105,18 +110,18 @@ jobs:
           $dest = "$env:RUNNER_TEMP\home"
           New-Item -ItemType Directory $dest | Out-Null
           chezmoi --source "$PWD" --destination $dest --config "$env:RUNNER_TEMP\chezmoi.toml" apply --force
-          foreach ($f in 'nvim\init.lua', 'powershell\profile.ps1', 'starship.toml') {
+          foreach ($f in 'nvim\init.lua', 'powershell\profile.ps1', 'starship.toml', 'wezterm\wezterm.lua', '..\AppData\Roaming\herdr\config.toml') {
             if (-not (Test-Path "$dest\.config\$f")) { throw "missing: $f" }
           }
-          $extra = Get-ChildItem $dest -Force -Name | Where-Object { $_ -ne '.config' }
-          $extra += Get-ChildItem "$dest\.config" -Force -Name | Where-Object { $_ -notin 'nvim', 'powershell', 'starship.toml' }
+          $extra = Get-ChildItem $dest -Force -Name | Where-Object { $_ -notin '.config', 'AppData' }
+          $extra += Get-ChildItem "$dest\.config" -Force -Name | Where-Object { $_ -notin 'nvim', 'powershell', 'starship.toml', 'wezterm' }
           if ($extra) { throw "unexpected on Windows: $extra" }
 
       - name: PowerShell syntax (7 and 5.1)
         run: |
           $check = {
             $failed = $false
-            foreach ($f in Get-ChildItem dot_config\powershell\*.ps1) {
+            foreach ($f in Get-ChildItem dot_config\powershell\*.ps1, AppData\Roaming\herdr\status\*.ps1) {
               $errors = $null
               [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors)
               if ($errors) { $errors | Out-String | Write-Host; $failed = $true }

@@ -9,6 +9,19 @@ function Test-Tool([string]$Name) {
     [bool](Get-Command $Name -CommandType Application -ErrorAction Ignore)
 }
 
+# --- WSL panes in herdr ------------------------------------------------------
+# herdr has one shell for all panes. Its WSL keys (prefix+alt+c/h/v) set this
+# variable, and the pane becomes a WSL shell before anything else is loaded.
+if ($env:HERDR_PANE_SHELL -eq 'wsl' -and (Test-Tool wsl.exe)) {
+    $env:HERDR_PANE_SHELL = $null
+    $started = Get-Date
+    # The default distro and its login shell, in the same folder (D:\x is
+    # /mnt/d/x there); from the Windows home, start in the Linux home
+    if ($PWD.Path.TrimEnd('\', '.') -eq $HOME) { wsl.exe --cd '~' } else { wsl.exe }
+    # Close the pane with WSL, but stay in PowerShell if WSL failed to start
+    if (((Get-Date) - $started).TotalSeconds -gt 2) { exit }
+}
+
 # --- Environment -------------------------------------------------------------
 $env:EDITOR = 'nvim'
 $env:VISUAL = 'nvim'

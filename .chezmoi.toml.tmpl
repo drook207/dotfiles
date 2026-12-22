@@ -7,3 +7,13 @@ encryption = "age"
     useBuiltin = true
     identity = "~/.config/chezmoi/key.txt"
     recipient = "age1n3amjudv4arve0f3eqfneg3srtld3tgxqk3ulhq0cdwsrdju9d7s9egqrh"
+
+{{- if eq .chezmoi.os "windows" }}
+
+# PowerShell 7 for .ps1 scripts and `chezmoi cd`
+[interpreters.ps1]
+    command = "pwsh"
+    args = ["-NoLogo"]
+[cd]
+    command = "pwsh"
+{{- end }}
