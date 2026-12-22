@@ -16,12 +16,17 @@ return {
   config = function()
     local dap = require("dap")
 
+    -- On Windows, Mason's bin/ only has a .cmd wrapper; start the real program.
+    local win = vim.fn.has("win32") == 1
+    local mason = vim.fn.stdpath("data") .. "/mason"
+
     dap.adapters.codelldb = {
       type = "server",
       port = "${port}",
       executable = {
-        command = vim.fn.stdpath("data") .. "/mason/bin/codelldb",
+        command = win and mason .. "/packages/codelldb/extension/adapter/codelldb.exe" or mason .. "/bin/codelldb",
         args = { "--port", "${port}" },
+        detached = not win,
       },
     }
 

@@ -12,7 +12,9 @@ install.sh
 
 # Claude Code: only settings.json is managed; never credentials, history, projects or caches
 .claude/*
+{{- if ne .chezmoi.os "windows" }}
 !.claude/settings.json
+{{- end }}
 
 # GitHub Actions checks, not dotfiles
 .github
@@ -47,6 +49,31 @@ gtk-qt-settings.sh
 noctalia-reload.sh
 snapper-home.sh
 {{- end }}
+
+# Native Windows: only Neovim, PowerShell and starship. Everything else is for
+# Linux (or WSL), including all install scripts.
+{{- if eq .chezmoi.os "windows" }}
+*.sh
+.zshrc
+.ssh
+.ssh/**
+.local
+.local/**
+.claude
+.config/**
+!.config
+!.config/nvim
+!.config/nvim/**
+!.config/powershell
+!.config/powershell/**
+!.config/starship.toml
+{{- else }}
+.config/powershell
+.config/powershell/**
+{{- end }}
+
+# PowerShell's local overrides, not tracked
+.config/powershell/local.ps1
 
 # Windows Terminal theme files, used by run_onchange_after_windows-terminal (WSL)
 windows

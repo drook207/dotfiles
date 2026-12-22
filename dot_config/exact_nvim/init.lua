@@ -17,7 +17,8 @@ vim.g.maplocalleader = " "
 -- on PATH before the first LSP/formatter starts.
 local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
 if vim.fn.isdirectory(mason_bin) == 1 and not vim.env.PATH:find(mason_bin, 1, true) then
-  vim.env.PATH = mason_bin .. ":" .. vim.env.PATH
+  local sep = vim.fn.has("win32") == 1 and ";" or ":"
+  vim.env.PATH = mason_bin .. sep .. vim.env.PATH
 end
 
 require("config.options")

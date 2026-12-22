@@ -67,6 +67,32 @@ herdr via its installer. In WSL:
   signing is off in WSL.
 - `DOTFILES_FORCE_WSL=1` forces WSL mode, e.g. for tests.
 
+### Windows (native)
+
+Only Neovim, PowerShell and starship are applied (see `.chezmoiignore`); no
+install scripts run. In PowerShell 7:
+
+```powershell
+winget install Git.Git twpayne.chezmoi
+# in a new terminal:
+chezmoi --source "$HOME/dotfiles" init https://github.com/drook207/dotfiles.git
+chezmoi diff
+chezmoi apply
+
+# Neovim looks in %LOCALAPPDATA%\nvim, chezmoi writes to ~\.config\nvim
+New-Item -ItemType Junction -Path "$env:LOCALAPPDATA\nvim" -Target "$HOME\.config\nvim"
+# Load the profile from $PROFILE (replaces an existing one, so back it up)
+New-Item -ItemType Directory -Force (Split-Path $PROFILE) | Out-Null
+Set-Content $PROFILE '. "$HOME\.config\powershell\profile.ps1"'
+```
+
+The profile uses starship, zoxide, fzf, fd, eza, bat, ripgrep, lazygit, yazi,
+mise and herdr if they're installed, and the modules from
+`Install-PSResource PSFzf, posh-git, Terminal-Icons`. Settings for one machine
+go into `~\.config\powershell\local.ps1`. To build telescope-fzf-native,
+Neovim needs CMake and Visual Studio's C++ tools or MinGW (`gcc` and
+`mingw32-make` on PATH, e.g. after `Enter-MingwEnv`).
+
 ## Day to day
 
 ```sh

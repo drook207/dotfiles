@@ -84,6 +84,61 @@ jobs:
           WT_SETTINGS="$f" bash "$RUNNER_TEMP/wt.sh"
           python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['profiles']['defaults']=={'opacity':95,'colorScheme':'Kanagawa Paper Ink','font':{'face':'JetBrainsMono Nerd Font'}}, d; assert [s['name'] for s in d['schemes']]==['Campbell','Kanagawa Paper Ink']; print('merge ok')" "$f"
 
+  windows:
+    # Native Windows: apply into an empty home, then load the profile
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          choco install -y --no-progress chezmoi starship zoxide fzf
+          Install-Module PSFzf, posh-git, Terminal-Icons -Force -Scope CurrentUser
+
+      - name: chezmoi apply
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $dest = "$env:RUNNER_TEMP\home"
+          New-Item -ItemType Directory $dest | Out-Null
+          chezmoi --source "$PWD" --destination $dest --config "$env:RUNNER_TEMP\chezmoi.toml" apply --force
+          foreach ($f in 'nvim\init.lua', 'powershell\profile.ps1', 'starship.toml') {
+            if (-not (Test-Path "$dest\.config\$f")) { throw "missing: $f" }
+          }
+          $extra = Get-ChildItem $dest -Force -Name | Where-Object { $_ -ne '.config' }
+          $extra += Get-ChildItem "$dest\.config" -Force -Name | Where-Object { $_ -notin 'nvim', 'powershell', 'starship.toml' }
+          if ($extra) { throw "unexpected on Windows: $extra" }
+
+      - name: PowerShell syntax (7 and 5.1)
+        run: |
+          $check = {
+            $failed = $false
+            foreach ($f in Get-ChildItem dot_config\powershell\*.ps1) {
+              $errors = $null
+              [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors)
+              if ($errors) { $errors | Out-String | Write-Host; $failed = $true }
+            }
+            if ($failed) { exit 1 }
+          }
+          & $check
+          powershell -NoProfile -Command "$check"
+          exit $LASTEXITCODE
+
+      - name: Load the profile
+        run: |
+          # The runner redirects the console: drop the check that would end the
+          # profile early, and the suggestions, which need a real terminal
+          $ErrorActionPreference = 'Continue'
+          $p = "$env:RUNNER_TEMP\home\.config\powershell"
+          (Get-Content "$p\profile.ps1") -notmatch '^if \(\[Console\]::IsInputRedirected|-Prediction(Source|ViewStyle)' | Set-Content "$p\ci.ps1"
+          . "$p\ci.ps1"
+          if (-not $Abbreviations.ContainsKey('gst')) { throw 'abbreviations missing' }
+          if ((Get-Command cd).Definition -notmatch 'zoxide') { throw 'zoxide is not bound to cd' }
+          if (-not (Get-PSReadLineKeyHandler -Bound | Where-Object Function -eq 'ExpandAndAccept')) { throw 'Enter is not bound' }
+
   ubuntu:
     # The real Ubuntu install script in an ubuntu:26.04 container: APT sources,
     # all packages and the pinned downloads. No systemd here, so services are

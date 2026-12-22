@@ -1,2 +1,3 @@
 {{- /* "true" in WSL (Microsoft kernel); DOTFILES_FORCE_WSL=1 forces it for tests */ -}}
-{{- if or (contains "microsoft" (lower .chezmoi.kernel.osrelease)) (env "DOTFILES_FORCE_WSL") -}}true{{- end -}}
+{{- /* .chezmoi.kernel only exists on Linux, so check the OS first */ -}}
+{{- if or (env "DOTFILES_FORCE_WSL") (and (eq .chezmoi.os "linux") (contains "microsoft" (lower .chezmoi.kernel.osrelease))) -}}true{{- end -}}
