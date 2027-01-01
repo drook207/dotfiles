@@ -29,12 +29,6 @@ local groups = {
   "TelescopeNormal",
   "TelescopePromptBorder",
   "TelescopePromptTitle",
-  -- neo-tree
-  "NeoTreeNormal",
-  "NeoTreeNormalNC",
-  "NeoTreeVertSplit",
-  "NeoTreeWinSeparator",
-  "NeoTreeEndOfBuffer",
   -- notify
   "NotifyINFOBody",
   "NotifyERRORBody",

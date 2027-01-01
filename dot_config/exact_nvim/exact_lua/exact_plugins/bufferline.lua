@@ -17,14 +17,6 @@ return {
         show_close_icon = false,
         color_icons = true,
         separator_style = "thin",
-        offsets = {
-          {
-            filetype = "neo-tree",
-            text = "Explorer",
-            highlight = "Directory",
-            text_align = "left",
-          },
-        },
       },
     })
 
@@ -33,9 +25,8 @@ return {
     map("n", "<S-l>", "<cmd>BufferLineCycleNext<cr>", { desc = "Next buffer" })
     map("n", "<leader>bp", "<cmd>BufferLinePick<cr>", { desc = "Pick buffer" })
     map("n", "<leader>bP", "<cmd>BufferLineTogglePin<cr>", { desc = "Toggle buffer pin" })
-    -- Plain :bdelete closes the window showing the buffer. When that is the
-    -- last editor window, neo-tree's close_if_last_window then quits Neovim.
-    -- Snacks.bufdelete keeps the window layout and shows another buffer.
+    -- Plain :bdelete closes the window showing the buffer; Snacks.bufdelete
+    -- keeps the window layout and shows another buffer.
     map("n", "<leader>bd", function()
       Snacks.bufdelete()
     end, { desc = "Delete buffer" })

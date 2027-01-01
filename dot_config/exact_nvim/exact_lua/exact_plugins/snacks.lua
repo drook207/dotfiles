@@ -1,6 +1,6 @@
 -- Snacks with the modules LazyVim enables by default, plus `input`
 -- (vim.ui.input). Telescope stays the picker (and handles vim.ui.select via
--- telescope-ui-select), neo-tree the explorer.
+-- telescope-ui-select), mini.files the explorer.
 local function project_root()
   return require("config.util").root()
 end
@@ -47,7 +47,7 @@ return {
       -- Keep the user's previous preference (no scrolling animations).
       scroll = { enabled = false },
 
-      -- Telescope/neo-tree already cover these.
+      -- Telescope/mini.files already cover these.
       picker = { enabled = false },
       explorer = { enabled = false },
       -- vim.ui.input (rename prompts, plugin inputs); replaces dressing.nvim.

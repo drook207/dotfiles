@@ -3,7 +3,7 @@
 -- border group gets the theme's FloatTitle colour as foreground and the
 -- background of the window it frames (transparent where
 -- plugin/after/transparency.lua cleared it). Groups that link to
--- FloatBorder (LSP hover, diagnostics, snacks input, neo-tree popups, blink
+-- FloatBorder (LSP hover, diagnostics, snacks input, mini.files, blink
 -- docs/signature, telescope results/preview, …) follow it automatically.
 -- The floating terminal/lazygit have their own groups (lua/plugins/snacks.lua).
 local M = {}

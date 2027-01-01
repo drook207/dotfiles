@@ -27,7 +27,6 @@ local M = {}
 M.plugins = {
   -- Dependencies / small helper plugins
   "plugins.plenary",
-  "plugins.nui",
   "plugins.nvim-nio",
   "plugins.friendly-snippets",
   "plugins.schema-store",
@@ -42,7 +41,7 @@ M.plugins = {
   "plugins.telescope",
   "plugins.telescope-fzf-native",
   "plugins.telescope-ui-select",
-  "plugins.neo-tree",
+  "plugins.mini-files",
 
   -- Editing
   "plugins.treesitter",

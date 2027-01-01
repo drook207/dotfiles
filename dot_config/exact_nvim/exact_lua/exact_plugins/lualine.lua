@@ -167,7 +167,7 @@ return {
           end,
         },
       },
-      extensions = { "neo-tree", "quickfix", "trouble", "man", "mason", "nvim-dap-ui" },
+      extensions = { "quickfix", "trouble", "man", "mason", "nvim-dap-ui" },
     })
   end,
 }
