@@ -48,6 +48,29 @@ Differences from Arch:
   can't reach a snap Firefox, so the Paper Ink colors don't apply there.
 - snapper, btrfs scrub and kernel-modules-hook are Arch/btrfs-only and skipped.
 
+### Terminal only, e.g. Ubuntu Studio 26.04
+
+Keeps the existing desktop and sets up just the terminal environment:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/drook207/dotfiles/main/install.sh | DOTFILES_PROFILE=terminal bash
+```
+
+- Included: zsh, fish, starship, ghostty, herdr, Neovim, lazygit, yazi, btop,
+  git, mise and the Nerd Font (lists in `[ubuntu.terminal]` in
+  `.chezmoidata/ubuntu.toml`).
+- Left out: Hyprland, noctalia, system files, services, firewall rules, Docker,
+  1Password, LocalSend, the C++/Qt toolchains, `~/.ssh` and the desktop-wide
+  font and cursor settings.
+- Neovim, tree-sitter and lazygit come from mise: Ubuntu's Neovim 0.11 is too
+  old for this config.
+- Commits are signed only if 1Password is installed (`/opt/1Password`).
+- The profile is stored in `~/.config/chezmoi/chezmoi.toml`, so a plain
+  `chezmoi apply` or `chezmoi update` stays terminal-only. Switch back with
+  `DOTFILES_PROFILE=full chezmoi init`.
+- Existing configs at the same paths are overwritten, and extra files in
+  `~/.config/nvim` are deleted: back them up first.
+
 ### Fedora 45 in WSL2 (Windows)
 
 The same command inside WSL sets up the terminal environment only: chezmoi

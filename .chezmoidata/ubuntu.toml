@@ -46,6 +46,23 @@ services = [
     "smartmontools.service",
 ]
 
+# Terminal profile (DOTFILES_PROFILE=terminal, e.g. on Ubuntu Studio): these
+# replace the apt list above; no services, firewall rules, Hyprland, Docker,
+# 1Password, LocalSend or C++/Qt toolchains.
+[ubuntu.terminal]
+apt = [
+    "git", "curl", "jq", "unzip", "xz-utils", "gnupg", "ca-certificates", "fontconfig", "gh", "glab",
+    "fish", "zsh", "starship", "zoxide", "fzf", "eza", "fd-find", "ripgrep", "bat",
+    "ghostty", "btop", "git-delta", "wl-clipboard",
+    # yazi previewers
+    "7zip", "poppler-utils", "ffmpeg", "imagemagick", "resvg",
+    # compiler for treesitter parsers, toolchains Mason needs
+    "build-essential", "golang-go", "nodejs", "npm", "python3-pip", "python3-venv",
+    "mise",
+]
+# resolute has Neovim 0.11 and tree-sitter 0.25; the config needs 0.12 and 0.26
+mise = ["aqua:neovim/neovim", "tree-sitter", "lazygit"]
+
 # Downloaded from GitHub releases, pinned and checked against their SHA-256
 [ubuntu.downloads]
 nerd_font = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz 04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf"

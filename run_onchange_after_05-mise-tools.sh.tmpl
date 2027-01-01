@@ -3,7 +3,7 @@
 # .chezmoidata). Runs after the package scripts, which install mise itself.
 # No sudo needed.
 # Re-runs whenever the tool list changes or a tool goes missing:
-# {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }} {{ list .mise .ubuntu.mise .fedora.mise | toJson | sha256sum }}
+# {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }} {{ list .mise .ubuntu.mise .ubuntu.terminal.mise (includeTemplate "is-terminal" .) .fedora.mise | toJson | sha256sum }}
 # {{ output "sh" "-c" "command -v mise >/dev/null && mise ls --global --missing 2>/dev/null; true" | sha256sum }}
 set -euo pipefail
 

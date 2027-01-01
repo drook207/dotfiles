@@ -60,6 +60,9 @@
 {{- if eq (includeTemplate "is-wsl" .) "true" }}
 {{- /* WSL: sign through the Windows 1Password app; off if it is not installed */}}
 {{-   $signer = output "sh" "-c" (includeTemplate "find-op-ssh-sign-wsl.sh" .) | trim }}
+{{- else if and (eq (includeTemplate "is-terminal" .) "true") (not (stat $signer)) }}
+{{- /* terminal profile: 1Password is optional, so don't sign without it */}}
+{{-   $signer = "" }}
 {{- end }}
 [gpg "ssh"]
 	program = {{ $signer }}
