@@ -36,6 +36,14 @@ jobs:
           done
           exit $status
 
+      - name: install.sh keeps running when piped (curl | bash)
+        run: |
+          # As root it must get as far as its "not root" message, which comes
+          # after stdin has been switched from the pipe to the terminal.
+          out=$(sudo timeout 20 script -qec "cat install.sh | bash" /dev/null < /dev/null || true)
+          echo "$out"
+          echo "$out" | grep -q "Run this as your normal user"
+
       - name: Hyprland Lua
         run: for f in dot_config/hypr/hyprland.lua dot_config/hypr/config/*.lua; do luac5.4 -p "$f"; done
 

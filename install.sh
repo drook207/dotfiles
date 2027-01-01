@@ -14,6 +14,11 @@
 # secrets. Safe to run again: every step skips what's already done.
 set -euo pipefail
 
+# Everything is in main(), so bash has read the whole script before it runs:
+# when piped from curl, stdin is switched to the terminal below and the rest of
+# the script could not be read any more.
+main() {
+
 repo="https://github.com/drook207/dotfiles.git"
 source_dir="$HOME/dotfiles"
 age_key="$HOME/.config/chezmoi/key.txt"
@@ -128,3 +133,8 @@ Next steps:
   - glab auth login (GitLab)
   - 1Password: Settings -> Developer -> enable the SSH agent.
 EOF
+
+}
+
+# exit on the same line: bash must not go on reading commands from the terminal
+main "$@"; exit
