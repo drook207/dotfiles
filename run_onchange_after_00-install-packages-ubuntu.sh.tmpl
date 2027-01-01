@@ -3,21 +3,30 @@
 # (Hyprland PPA, noctalia, 1Password, mise), install the packages from
 # .chezmoidata/ubuntu.toml, fetch what Ubuntu doesn't package (Nerd Font,
 # lazydocker, LocalSend, herdr), enable services and add the ufw rules.
+# The terminal profile installs only the shell, terminal apps and mise.
 # Does nothing on other distributions. Needs sudo, so outside an interactive
 # terminal it fails with a hint instead.
 #
 # Re-runs whenever the lists or the installed state change:
+{{- $terminal := eq (includeTemplate "is-terminal" .) "true" }}
 {{- $apt := .ubuntu.apt }}
-{{- $check := printf ". /etc/os-release; [ \"$ID\" = ubuntu ] || exit 0; dpkg-query -W -f '${Package} ${Status}\\n' %s 2>&1; ls /etc/apt/sources.list.d; ls ~/.local/share/fonts/JetBrainsMonoNerd 2>&1; command -v herdr lazydocker yazi fd bat; systemctl is-enabled %s; cat /etc/ufw/user.rules ~/.local/state/dotfiles/ufw-rules-added 2>/dev/null; true" (join " " $apt) (join " " .ubuntu.services) }}
-# {{ list $apt .ubuntu.downloads .ubuntu.services .packages.firewall (output "sh" "-c" $check) | toJson | sha256sum }}
+{{- $services := .ubuntu.services }}
+{{- $firewall := .packages.firewall.allow }}
+{{- if $terminal }}
+{{-   $apt = .ubuntu.terminal.apt }}
+{{-   $services = list }}
+{{-   $firewall = list }}
+{{- end }}
+{{- $check := printf ". /etc/os-release; [ \"$ID\" = ubuntu ] || exit 0; dpkg-query -W -f '${Package} ${Status}\\n' %s 2>&1; ls /etc/apt/sources.list.d; ls ~/.local/share/fonts/JetBrainsMonoNerd 2>&1; command -v herdr lazydocker yazi fd bat; systemctl is-enabled %s 2>/dev/null; cat /etc/ufw/user.rules ~/.local/state/dotfiles/ufw-rules-added 2>/dev/null; true" (join " " $apt) (join " " $services) }}
+# {{ list $apt .ubuntu.downloads $services $firewall (output "sh" "-c" $check) | toJson | sha256sum }}
 set -euo pipefail
 
 . /etc/os-release
 [ "${ID:-}" = ubuntu ] || exit 0
 
 apt_pkgs=({{ range $apt }}{{ . | quote }} {{ end }})
-services=({{ range .ubuntu.services }}{{ . | quote }} {{ end }})
-firewall_rules=({{ range .packages.firewall.allow }}{{ . | quote }} {{ end }})
+services=({{ range $services }}{{ . | quote }} {{ end }})
+firewall_rules=({{ range $firewall }}{{ . | quote }} {{ end }})
 read -r font_url font_sha <<<{{ .ubuntu.downloads.nerd_font | quote }}
 read -r lazydocker_url lazydocker_sha <<<{{ .ubuntu.downloads.lazydocker | quote }}
 read -r localsend_url localsend_sha <<<{{ .ubuntu.downloads.localsend | quote }}
@@ -34,9 +43,11 @@ mkdir -p "$HOME/.local/bin"
 
 # --- what's missing -----------------------------------------------------------
 missing_repos=()
+{{- if not $terminal }}
 [ -f "$sources/noctalia-resolute.sources" ] || missing_repos+=(noctalia)
 grep -rqs cppiber/hyprland "$sources" || missing_repos+=(hyprland-ppa)
 [ -f "$sources/1password.list" ] || missing_repos+=(1password)
+{{- end }}
 [ -f "$sources/mise.list" ] || missing_repos+=(mise)
 
 missing_apt=()
@@ -46,8 +57,10 @@ done
 
 missing_extra=()
 compgen -G "$font_dir/*.ttf" >/dev/null || missing_extra+=(nerd-font)
+{{- if not $terminal }}
 [ -x /usr/local/bin/lazydocker ] || missing_extra+=(lazydocker)
 dpkg-query -W -f '${Status}' localsend 2>/dev/null | grep -q "install ok installed" || missing_extra+=(localsend)
+{{- end }}
 command -v herdr >/dev/null || [ -x "$HOME/.local/bin/herdr" ] || missing_extra+=(herdr)
 [ -x "$HOME/.local/bin/yazi" ] || command -v yazi >/dev/null || missing_extra+=(yazi)
 

@@ -4,6 +4,11 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/drook207/dotfiles/main/install.sh | bash
 #
+# Only the terminal setup (no Hyprland desktop, system files or secrets), e.g.
+# on Ubuntu Studio:
+#
+#   curl -fsSL https://raw.githubusercontent.com/drook207/dotfiles/main/install.sh | DOTFILES_PROFILE=terminal bash
+#
 # Clones the repo to ~/dotfiles, applies everything with chezmoi (packages,
 # configs, system files), fetches the age key from 1Password and decrypts the
 # secrets. Safe to run again: every step skips what's already done.
@@ -62,6 +67,19 @@ else
 fi
 # Writes ~/.config/chezmoi/chezmoi.toml (sourceDir, age settings) from the repo
 chezmoi --source "$source_dir" init
+
+if [ "$(chezmoi execute-template '{{ includeTemplate "is-terminal" . }}')" = true ]; then
+    say "Applying the terminal profile (packages and configs)"
+    chezmoi apply
+    say "Done"
+    cat <<'EOF'
+Next steps:
+  - Optional: make zsh the login shell with: chsh -s /usr/bin/zsh
+    Then log out and back in.
+  - gh auth login / glab auth login
+EOF
+    exit 0
+fi
 
 say "Applying everything except encrypted files (packages, configs, system files)"
 chezmoi apply --exclude=encrypted

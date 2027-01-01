@@ -1,0 +1,3 @@
+{{- /* "true" in the terminal-only profile for native Linux (see README).
+       Chosen with DOTFILES_PROFILE=terminal, then remembered in chezmoi.toml. */ -}}
+{{- if eq (env "DOTFILES_PROFILE" | default (get . "profile")) "terminal" -}}true{{- end -}}

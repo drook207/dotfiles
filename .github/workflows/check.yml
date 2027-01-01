@@ -74,6 +74,23 @@ jobs:
           chezmoi --source "$PWD" execute-template < dot_config/git/config.tmpl | git config --file /dev/stdin --list > /dev/null
           echo "WSL mode ok"
 
+      - name: Terminal profile (no desktop files, remembered after init)
+        run: |
+          mkdir -p "$RUNNER_TEMP/terminal"
+          cfg="$RUNNER_TEMP/terminal/chezmoi.toml"
+          cm() { chezmoi --source "$PWD" --config "$cfg" "$@"; }
+          DOTFILES_PROFILE=terminal cm init --config-path "$cfg"
+          cm init --config-path "$cfg"   # without the variable: must keep the profile
+          managed=$(cm managed --include=files,dirs,scripts)
+          if echo "$managed" | grep -E '^\.config/(hypr|noctalia|uwsm|fontconfig|environment\.d)|^\.ssh|^(10-system-files|docker-localhost|gtk-qt-settings|firefox-theme|snapper-home|battery-charge-limit|noctalia-reload)'; then exit 1; fi
+          for f in .zshrc .config/nvim/init.lua .config/ghostty/config 00-install-packages-ubuntu.sh; do
+            echo "$managed" | grep -qxF "$f" || { echo "$f missing"; exit 1; }
+          done
+          cm execute-template < run_onchange_after_00-install-packages-ubuntu.sh.tmpl > "$RUNNER_TEMP/terminal/install.sh"
+          bash -n "$RUNNER_TEMP/terminal/install.sh"
+          shellcheck -S error "$RUNNER_TEMP/terminal/install.sh"
+          echo "terminal profile ok"
+
       - name: Windows Terminal theme merge
         env:
           DOTFILES_FORCE_WSL: "1"
@@ -88,8 +105,15 @@ jobs:
     # The real Ubuntu install script in an ubuntu:26.04 container: APT sources,
     # all packages and the pinned downloads. No systemd here, so services are
     # skipped; sudo is a pass-through (root) and `script` provides the terminal.
+    # Runs for the full desktop and for the terminal profile.
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [full, terminal]
     runs-on: ubuntu-24.04
     container: ubuntu:26.04
+    env:
+      DOTFILES_PROFILE: ${{ matrix.profile }}
     steps:
       - name: Prepare container
         run: |
@@ -123,7 +147,14 @@ jobs:
           echo "$out"
           missing=$(echo "$out" | sed -n 's/^install-packages-ubuntu: missing\/not enabled: //p' | tr ' ' '\n' | grep -v -E '\.(service|socket|timer)$' || true)
           if [ -n "$missing" ]; then echo "still missing: $missing"; exit 1; fi
-          for c in Hyprland noctalia ghostty nvim fish zsh herdr yazi lazydocker fd bat delta op mise cmake ninja clang clangd gdb lldb ccache bear go npm ast-grep pre-commit; do
+          cmds="ghostty nvim fish zsh herdr yazi fd bat delta mise go npm ast-grep pre-commit"
+          if [ "$DOTFILES_PROFILE" = full ]; then
+            cmds="$cmds Hyprland noctalia lazydocker op cmake ninja clang clangd gdb lldb ccache bear"
+          else
+            cmds="$cmds starship lazygit tree-sitter"
+            if command -v Hyprland || command -v docker; then echo "desktop packages in the terminal profile"; exit 1; fi
+          fi
+          for c in $cmds; do
             command -v "$c" >/dev/null || [ -x "$HOME/.local/bin/$c" ] || [ -x "$HOME/.local/share/mise/shims/$c" ] || mise which "$c" >/dev/null 2>&1 || { echo "missing command: $c"; exit 1; }
           done
           echo "all packages and commands present"

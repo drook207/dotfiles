@@ -17,9 +17,11 @@ install.sh
 # GitHub Actions checks, not dotfiles
 .github
 
-# WSL: terminal setup only. The desktop (Hyprland, noctalia, ghostty, ...)
-# belongs to Windows there, and Windows Terminal is themed separately.
-{{- if eq (includeTemplate "is-wsl" .) "true" }}
+# WSL and the terminal profile: terminal setup only, no Hyprland desktop,
+# system files or desktop-wide settings.
+{{- $wsl := eq (includeTemplate "is-wsl" .) "true" }}
+{{- $terminal := eq (includeTemplate "is-terminal" .) "true" }}
+{{- if or $wsl $terminal }}
 .config/hypr
 .config/hypr/**
 .config/noctalia
@@ -30,15 +32,12 @@ install.sh
 .config/environment.d/**
 .config/fontconfig
 .config/fontconfig/**
-.config/ghostty
-.config/ghostty/**
 .local/share/wallpapers
 .local/share/wallpapers/**
 .local/bin/hypr-keybindings
 .local/bin/screenrecord
 .local/bin/screenshot-ocr
 00-install-packages.sh
-00-install-packages-ubuntu.sh
 10-system-files.sh
 battery-charge-limit.sh
 docker-localhost.sh
@@ -46,6 +45,19 @@ firefox-theme.sh
 gtk-qt-settings.sh
 noctalia-reload.sh
 snapper-home.sh
+{{- end }}
+
+# WSL only: Windows Terminal replaces ghostty and is themed separately.
+{{- if $wsl }}
+.config/ghostty
+.config/ghostty/**
+00-install-packages-ubuntu.sh
+{{- end }}
+
+# Terminal profile only: the ssh config and key need 1Password.
+{{- if $terminal }}
+.ssh
+.ssh/**
 {{- end }}
 
 # Windows Terminal theme files, used by run_onchange_after_windows-terminal (WSL)
