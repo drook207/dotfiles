@@ -89,6 +89,7 @@ M.plugins = {
   -- Search / AI / GitHub / dotfiles
   "plugins.grug-far",
   "plugins.claudecode",
+  "plugins.minuet",
   "plugins.octo",
   "plugins.diffview",
   "plugins.chezmoi-vim",

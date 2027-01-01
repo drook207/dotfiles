@@ -102,6 +102,10 @@
       "rev": "77f376bdebb3440ad13bc40b48062b29bccb7577",
       "src": "https://github.com/nvim-mini/mini.surround"
     },
+    "minuet-ai.nvim": {
+      "rev": "c54445d81c9f92dbac2539325c98e014e9603b21",
+      "src": "https://github.com/milanglacier/minuet-ai.nvim"
+    },
     "neotest": {
       "rev": "27bf921498043f7ecd821d6db68d05de244bbd02",
       "src": "https://github.com/nvim-neotest/neotest"

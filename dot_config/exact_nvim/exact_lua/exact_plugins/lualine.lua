@@ -106,6 +106,8 @@ return {
     }
 
     local lualine_x = {
+      -- Spinner while an AI ghost-text request runs (lua/plugins/minuet.lua).
+      { require("minuet.lualine"), display_name = "provider" },
       {
         function()
           return "  " .. require("dap").status()

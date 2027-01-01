@@ -8,10 +8,22 @@ return {
   config = function()
     require("blink.cmp").setup({
       -- "enter": <CR> accepts the selected suggestion, <Up>/<Down> select
-      -- items, <Tab>/<S-Tab> jump through snippets.
+      -- items, <Tab>/<S-Tab> jump through snippets. <Tab> first accepts an
+      -- AI ghost-text suggestion from minuet (lua/plugins/minuet.lua).
       keymap = {
         preset = "enter",
         ["<C-y>"] = { "select_and_accept", "fallback" },
+        ["<Tab>"] = {
+          function()
+            local ok, vt = pcall(require, "minuet.virtualtext")
+            if ok and vt.action.is_visible() then
+              vt.action.accept()
+              return true
+            end
+          end,
+          "snippet_forward",
+          "fallback",
+        },
       },
       appearance = { nerd_font_variant = "mono" },
       completion = {
